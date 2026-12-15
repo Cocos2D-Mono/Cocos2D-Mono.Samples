@@ -78,6 +78,13 @@ namespace AppGame.iOS
                 // Run shows the game's window, so the window has to be in the scene first.
                 Game.Run();
             }
+            else if (Game.IsGameOpen)
+            {
+                // A game screen was open when UIKit disconnected the old scene. Close it as its
+                // close button does: the game's next Update calls ExitGame, which removes the
+                // screen's native label and blanks its Cocos scene.
+                SampleGame.IsExiting = true;
+            }
 
             // The menu comes first. The game view controllers show the game's window.
             GameWindow.Hidden = true;

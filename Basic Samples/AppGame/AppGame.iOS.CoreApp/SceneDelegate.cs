@@ -27,8 +27,17 @@ public class SceneDelegate : UIResponder, IUIWindowSceneDelegate {
             // Run shows the game's window, so the window has to be in the scene first.
             AppDelegate.Game.Run ();
         }
+        else if (AppDelegate.Game.IsGameOpen)
+        {
+            // A game screen was open when UIKit disconnected the old scene. Close it as its close
+            // button does: the game's next Update calls ExitGame, which removes the screen's
+            // native overlay and blanks its Cocos scene.
+            SampleGame.IsExiting = true;
+        }
 
-        // The app's window, with the native menu, goes over the game's.
+        // The menu comes first, in the app's window. The game screens show the game's window.
+        AppDelegate.GameWindow.Hidden = true;
+
         var window = new UIWindow (windowScene);
         window.RootViewController = new MainViewController ();
         window.MakeKeyAndVisible ();
