@@ -18,19 +18,15 @@ namespace AppGame.iOS
     {
         public static SampleGame Game;
 
-        // The storyboard's window, with the native menu.
+        // The storyboard's window, with the native menu. This field keeps it alive.
+        //
+        // The class has no Window property: IUIApplicationDelegate and IUIWindowSceneDelegate each
+        // declare one, and .NET for iOS can't register one property for both. A device build stops
+        // with error MT4127, and a simulator build aborts as the app launches.
         public static UIWindow MainWindow;
 
         // MonoGame's window, with the game.
         public static UIWindow GameWindow => Game.Services.GetService<UIWindow>();
-
-        // The menu's window, held by the scene's delegate.
-        [Export("window")]
-        public UIWindow Window
-        {
-            get;
-            set;
-        }
 
         /// <summary>
         /// The main entry point for the application.
@@ -67,11 +63,10 @@ namespace AppGame.iOS
             // The menu: the main storyboard's first view controller, in a window of this scene's.
             // It's made here rather than from the scene configuration, so that it doesn't depend on
             // UIKit bringing the storyboard back when it restores a saved scene session.
-            Window = new UIWindow(windowScene)
+            MainWindow = new UIWindow(windowScene)
             {
                 RootViewController = UIStoryboard.FromName("MainStoryboard", null).InstantiateInitialViewController(),
             };
-            MainWindow = Window;
 
             // UIKit can disconnect a scene and connect a new one while the app keeps running. The
             // game is made only once, and its window moves to the new scene.
