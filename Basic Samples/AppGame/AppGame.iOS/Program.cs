@@ -9,8 +9,8 @@ using UIKit;
 namespace AppGame.iOS
 {
     // Apps built with the Xcode 27 SDK have to use UIKit's scene life cycle, so this class is both
-    // the app delegate and the scene delegate. The main storyboard, which Info.plist's
-    // UIMainStoryboardFile used to name, now comes from the scene configuration.
+    // the app delegate and the scene delegate. WillConnect makes the menu's window from the main
+    // storyboard, which Info.plist's UIMainStoryboardFile used to load.
     //
     // The app's scene has two windows: the storyboard's, with the native menu, and MonoGame's,
     // with the game. The game view controllers switch between them.
@@ -24,7 +24,7 @@ namespace AppGame.iOS
         // MonoGame's window, with the game.
         public static UIWindow GameWindow => Game.Services.GetService<UIWindow>();
 
-        // UIKit puts the storyboard's window here before it calls WillConnect.
+        // The menu's window, held by the scene's delegate.
         [Export("window")]
         public UIWindow Window
         {
@@ -45,13 +45,12 @@ namespace AppGame.iOS
         {
             var configuration = new UISceneConfiguration("Default Configuration", connectingSceneSession.Role);
 
-            // The game has one window, so only the app's own scene gets this class as its delegate,
-            // and the storyboard. Another role, such as a non-interactive external display, gets
-            // neither, so it never takes the window.
+            // The game has one window, so only the app's own scene gets this class as its delegate.
+            // Another role, such as a non-interactive external display, gets none, so it never
+            // takes the window.
             if (connectingSceneSession.Role == UIWindowSceneSessionRole.Application)
             {
                 configuration.DelegateType = typeof(Program);
-                configuration.Storyboard = UIStoryboard.FromName("MainStoryboard", null);
             }
 
             return configuration;
@@ -65,6 +64,13 @@ namespace AppGame.iOS
                 return;
             }
 
+            // The menu: the main storyboard's first view controller, in a window of this scene's.
+            // It's made here rather than from the scene configuration, so that it doesn't depend on
+            // UIKit bringing the storyboard back when it restores a saved scene session.
+            Window = new UIWindow(windowScene)
+            {
+                RootViewController = UIStoryboard.FromName("MainStoryboard", null).InstantiateInitialViewController(),
+            };
             MainWindow = Window;
 
             // UIKit can disconnect a scene and connect a new one while the app keeps running. The
