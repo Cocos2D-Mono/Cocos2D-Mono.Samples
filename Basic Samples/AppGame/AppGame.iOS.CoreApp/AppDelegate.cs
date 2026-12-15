@@ -2,31 +2,29 @@
 
 namespace AppGame.iOS.CoreApp;
 
+// Apps built with the Xcode 27 SDK have to use UIKit's scene life cycle. The app's own scene gets
+// SceneDelegate, which makes the game and the app's window.
 [Register ("AppDelegate")]
 public class AppDelegate : UIApplicationDelegate {
     public static SampleGame Game;
 
-    public override UIWindow? Window {
-        get;
-        set;
-    }
+    // The app's window, with the native menu. SceneDelegate sets it.
+    public static UIWindow? MainWindow;
 
-    public override bool FinishedLaunching (UIApplication application, NSDictionary launchOptions)
+    // MonoGame's window, with the game.
+    public static UIWindow GameWindow => Game.Services.GetService<UIWindow> ();
+
+    public override UISceneConfiguration GetConfiguration (UIApplication application, UISceneSession connectingSceneSession, UISceneConnectionOptions options)
     {
-        Game = new SampleGame();
-        Game.Run();
+        var configuration = new UISceneConfiguration ("Default Configuration", connectingSceneSession.Role);
 
-        // create a new window instance based on the screen size
-        Window = new UIWindow (UIScreen.MainScreen.Bounds);
+        // The game has one window, so only the app's own scene gets SceneDelegate. Another role,
+        // such as a non-interactive external display, gets none, so it never takes the window.
+        if (connectingSceneSession.Role == UIWindowSceneSessionRole.Application)
+        {
+            configuration.DelegateType = typeof (SceneDelegate);
+        }
 
-        // create a UIViewController with a single UILabel
-        var vc = new MainViewController();
-        Window.RootViewController = vc;
-
-        // make the window visible
-        Window.MakeKeyAndVisible ();
-
-        return true;
+        return configuration;
     }
 }
-

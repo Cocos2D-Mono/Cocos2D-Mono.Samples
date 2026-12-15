@@ -29,12 +29,8 @@ public class SpritesheetGameViewController : UIViewController {
         base.ViewDidLoad();
         Console.WriteLine("View did load...");
 
-        var windowCount = UIApplication.SharedApplication.Windows.Count();
-        if (windowCount > 1)
-        {
-            UIApplication.SharedApplication.Windows[1].MakeKeyAndVisible();
-
-        }
+        // Show the game's window over the menu's.
+        Program.GameWindow.MakeKeyAndVisible();
 
         Program.Game.LoadGameScene(new SpritesheetScene(), this);
 
@@ -74,16 +70,11 @@ public class SpritesheetGameViewController : UIViewController {
             DismissViewController(true, null);
             RemoveFromParentViewController();
 
-            var windowCount = UIApplication.SharedApplication.Windows.Count();
-            if (windowCount > 1)
-            {
-                Console.WriteLine("Multiple windows found...");
+            descriptionLabel.RemoveFromSuperview();
 
-                descriptionLabel.RemoveFromSuperview();
-
-                UIApplication.SharedApplication.Windows[1].Hidden = true;
-                UIApplication.SharedApplication.Windows[0].MakeKeyAndVisible();
-            }
+            // Hide the game's window, and show the menu's again.
+            Program.GameWindow.Hidden = true;
+            Program.MainWindow.MakeKeyAndVisible();
         }
     }
 }
