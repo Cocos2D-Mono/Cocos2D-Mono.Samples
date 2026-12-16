@@ -80,9 +80,9 @@ namespace AirHockey.Windows
         {
             base.ApplicationWillEnterForeground();
             //
-            // reset the playback of audio
+            // TODO: Resume your music
             //
-            CCDirector.SharedDirector.ResumeFromBackground();
+            CCDirector.SharedDirector.Resume();
         }
     }
 }
