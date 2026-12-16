@@ -84,7 +84,7 @@ namespace Cocos2DMonoGame.macOS
             //
             // reset the playback of audio
             //
-            CCDirector.SharedDirector.ResumeFromBackground();
+            CCDirector.SharedDirector.Resume();
         }
     }
 }

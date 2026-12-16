@@ -85,7 +85,7 @@ namespace AirHiockey.iOS
             //
             // reset the playback of audio
             //
-            CCDirector.SharedDirector.ResumeFromBackground();
+            CCDirector.SharedDirector.Resume();
         }
     }
 }

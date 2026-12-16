@@ -85,7 +85,7 @@ namespace SkyDefense.Android
             //
             // reset the playback of audio
             //
-            CCDirector.SharedDirector.ResumeFromBackground();
+            CCDirector.SharedDirector.Resume();
         }
     }
 }

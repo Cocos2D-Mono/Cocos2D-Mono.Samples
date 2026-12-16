@@ -122,7 +122,7 @@ namespace AppGame.Shared
             //
             // reset the playback of audio
             //
-            CCDirector.SharedDirector.ResumeFromBackground();
+            CCDirector.SharedDirector.Resume();
 
             Console.WriteLine("Resuming game...");
         }

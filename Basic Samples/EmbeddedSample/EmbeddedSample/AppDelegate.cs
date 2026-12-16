@@ -80,7 +80,7 @@ namespace EmbeddedSample
             //
             // reset the playback of audio
             //
-            CCDirector.SharedDirector.ResumeFromBackground();
+            CCDirector.SharedDirector.Resume();
         }
     }
 }
