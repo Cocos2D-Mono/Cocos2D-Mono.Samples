@@ -82,7 +82,7 @@ namespace Cocos2DMonoGame.macOS
         {
             base.ApplicationWillEnterForeground();
             //
-            // reset the playback of audio
+            // TODO: Resume your music
             //
             CCDirector.SharedDirector.Resume();
         }
