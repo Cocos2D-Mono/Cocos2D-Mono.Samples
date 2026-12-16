@@ -17,11 +17,8 @@ namespace AppGame.iOS.CoreApp
             base.ViewDidLoad();
             Console.WriteLine("View did load...");
 
-            var windowCount = UIApplication.SharedApplication.Windows.Count();
-            if (windowCount > 1)
-            {
-                UIApplication.SharedApplication.Windows[0].MakeKeyAndVisible();
-            }
+            // Show the game's window over the menu's.
+            AppDelegate.GameWindow.MakeKeyAndVisible();
 
             AppDelegate.Game.LoadGameScene(new SimpleOverlayScene(), this);
 
@@ -58,16 +55,11 @@ namespace AppGame.iOS.CoreApp
                 DismissViewController(true, null);
                 RemoveFromParentViewController();
 
-                var windowCount = UIApplication.SharedApplication.Windows.Count();
-                if (windowCount > 1)
-                {
-                    Console.WriteLine("Multiple windows found...");
+                navbar.RemoveFromSuperview();
 
-                    navbar.RemoveFromSuperview();
-
-                    UIApplication.SharedApplication.Windows[0].Hidden = true;
-                    UIApplication.SharedApplication.Windows[1].MakeKeyAndVisible();
-                }
+                // Hide the game's window, and show the menu's again.
+                AppDelegate.GameWindow.Hidden = true;
+                AppDelegate.MainWindow?.MakeKeyAndVisible();
             }
         }
     }

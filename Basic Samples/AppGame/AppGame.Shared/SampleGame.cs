@@ -27,6 +27,9 @@ namespace AppGame.Shared
 #if IOS
 
         UIViewController AppViewController;
+
+        // Whether a game screen is open. LoadGameScene opens one, and ExitGame closes it.
+        public bool IsGameOpen { get; private set; }
 #endif
 
 #if ANDROID
@@ -56,6 +59,7 @@ namespace AppGame.Shared
         public void LoadGameScene(CCScene sceneToLoad, UIViewController appViewController) {
             AppViewController = appViewController;
             this.sceneToLoad = sceneToLoad;
+            IsGameOpen = true;
 
             application.LoadGameScene(sceneToLoad);
         }
@@ -167,6 +171,7 @@ namespace AppGame.Shared
             AppViewActivity.Finish();
 #endif
 #if IOS
+            IsGameOpen = false;
             AppViewController.ViewDidAppear(false);
 #endif
         }

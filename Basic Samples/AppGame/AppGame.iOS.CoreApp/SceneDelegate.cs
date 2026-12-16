@@ -1,4 +1,6 @@
-﻿namespace AppGame.iOS.CoreApp;
+﻿using AppGame.Shared;
+
+namespace AppGame.iOS.CoreApp;
 
 [Register ("SceneDelegate")]
 public class SceneDelegate : UIResponder, IUIWindowSceneDelegate {
@@ -9,20 +11,38 @@ public class SceneDelegate : UIResponder, IUIWindowSceneDelegate {
     [Export ("scene:willConnectToSession:options:")]
     public void WillConnect (UIScene scene, UISceneSession session, UISceneConnectionOptions connectionOptions)
     {
-        // Use this method to optionally configure and attach the UIWindow `window` to the provided UIWindowScene `scene`.
-        // If using a storyboard, the `window` property will automatically be initialized and attached to the scene.
-        // This delegate does not imply the connecting scene or session are new (see UIApplicationDelegate `GetConfiguration` instead).
-        if (scene == null)
+        if (scene is not UIWindowScene windowScene || session.Role != UIWindowSceneSessionRole.Application)
         {
             return;
         }
 
-        var windowScene = scene as UIWindowScene;
-        var window = new UIWindow(windowScene);
+        // UIKit can disconnect a scene and connect a new one while the app keeps running. The game
+        // is made only once, and its window moves to the new scene.
+        var firstRun = AppDelegate.Game == null;
+        AppDelegate.Game ??= new SampleGame ();
+        AppDelegate.GameWindow.WindowScene = windowScene;
 
-        window.RootViewController = new MainViewController(); // Your initial view controller.    
-        window.MakeKeyAndVisible();
+        if (firstRun)
+        {
+            // Run shows the game's window, so the window has to be in the scene first.
+            AppDelegate.Game.Run ();
+        }
+        else if (AppDelegate.Game.IsGameOpen)
+        {
+            // A game screen was open when UIKit disconnected the old scene. Close it as its close
+            // button does: the game's next Update calls ExitGame, which removes the screen's
+            // native overlay and blanks its Cocos scene.
+            SampleGame.IsExiting = true;
+        }
+
+        // The menu comes first, in the app's window. The game screens show the game's window.
+        AppDelegate.GameWindow.Hidden = true;
+
+        var window = new UIWindow (windowScene);
+        window.RootViewController = new MainViewController ();
+        window.MakeKeyAndVisible ();
         Window = window;
+        AppDelegate.MainWindow = window;
     }
 
     [Export ("sceneDidDisconnect:")]
